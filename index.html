@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Whack A Mole</title>
+
+<style>
+    body {
+        margin: 0;
+        font-family: 'Segoe UI', sans-serif;
+        background: linear-gradient(135deg, #11998e, #38ef7d);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        color: white;
+    }
+
+    .container {
+        background: rgba(0,0,0,0.2);
+        padding: 20px;
+        border-radius: 15px;
+        text-align: center;
+        width: 320px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    }
+
+    h1 {
+        margin-bottom: 10px;
+    }
+
+    .stats {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 15px;
+        font-size: 16px;
+    }
+
+    .grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        margin-bottom: 15px;
+    }
+
+    .hole {
+        background: #2f3640;
+        border-radius: 50%;
+        height: 80px;
+        position: relative;
+        cursor: pointer;
+        overflow: hidden;
+    }
+
+    .mole {
+        position: absolute;
+        bottom: -100%;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 40px;
+        transition: bottom 0.3s;
+        pointer-events: none;
+    }
+
+    .hole.active .mole {
+        bottom: 10px;
+    }
+
+    button {
+        background: #ff4757;
+        border: none;
+        padding: 10px 20px;
+        color: white;
+        font-size: 16px;
+        border-radius: 8px;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background: #e84118;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>Whack A Mole</h1>
+
+    <div class="stats">
+        <div>Score: <span id="score">0</span></div>
+        <div>Time: <span id="time">30</span>s</div>
+    </div>
+
+    <div class="grid">
+        <div class="hole"><div class="mole">🐹</div></div>
+        <div class="hole"><div class="mole">🐹</div></div>
+        <div class="hole"><div class="mole">🐹</div></div>
+        <div class="hole"><div class="mole">🐹</div></div>
+        <div class="hole"><div class="mole">🐹</div></div>
+        <div class="hole"><div class="mole">🐹</div></div>
+        <div class="hole"><div class="mole">🐹</div></div>
+        <div class="hole"><div class="mole">🐹</div></div>
+        <div class="hole"><div class="mole">🐹</div></div>
+    </div>
+
+    <button onclick="startGame()">Start Game</button>
+</div>
+
+<script>
+    const holes = document.querySelectorAll('.hole');
+    const scoreDisplay = document.getElementById('score');
+    const timeDisplay = document.getElementById('time');
+
+    let score = 0;
+    let time = 30;
+    let moleTimer;
+    let gameTimer;
+    let activeHole;
+
+    holes.forEach(hole => {
+        hole.addEventListener('click', () => {
+            if (hole === activeHole) {
+                score++;
+                scoreDisplay.textContent = score;
+                hole.classList.remove('active');
+                activeHole = null;
+            }
+        });
+    });
+
+    function randomHole() {
+        holes.forEach(h => h.classList.remove('active'));
+        const index = Math.floor(Math.random() * holes.length);
+        activeHole = holes[index];
+        activeHole.classList.add('active');
+    }
+
+    function startGame() {
+        score = 0;
+        time = 30;
+        scoreDisplay.textContent = score;
+        timeDisplay.textContent = time;
+
+        clearInterval(moleTimer);
+        clearInterval(gameTimer);
+
+        moleTimer = setInterval(randomHole, 800);
+
+        gameTimer = setInterval(() => {
+            time--;
+            timeDisplay.textContent = time;
+            if (time === 0) {
+                endGame();
+            }
+        }, 1000);
+    }
+
+    function endGame() {
+        clearInterval(moleTimer);
+        clearInterval(gameTimer);
+        holes.forEach(h => h.classList.remove('active'));
+        alert("Game Over! Your Score: " + score);
+    }
+</script>
+
+</body>
+</html>
